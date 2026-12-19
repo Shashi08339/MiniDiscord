@@ -1,27 +1,13 @@
-require("dotenv").config();
-const connectDB = require("./config/db");
-connectDB();
-
-const express = require("express");
-const http = require("http");
-const path = require("path");
-
-const app = express();
-const server = http.createServer(app);
-
-// frontend
-app.use(express.static(path.join(__dirname, "../public")));
-
-// uploads
-app.use("/uploads", express.static(path.join(__dirname, "../uploads")));
-
-// routes
-require("./routes/upload")(app);
-
-// sockets
-require("./socket")(server);
-
-const PORT = process.env.PORT || 5000;
-server.listen(PORT, () => {
-  console.log(`🚀 Server running on port ${PORT}`);
-});
+﻿require("dotenv").config();
+const express=require("express");
+const path=require("node:path");
+const app=express();
+const server=require("node:http").createServer(app);
+const db=new (require("node:sqlite").DatabaseSync)(process.env.CHAT_DB||"chat.sqlite");
+const auth=require("./auth")(app,db);
+app.use(express.static(path.join(__dirname,"../public")));
+require("./routes/upload")(app,db,auth);
+require("./socket")(server,db,auth);
+app.use((err,req,res,next)=>res.status(err.code==="LIMIT_FILE_SIZE"?413:400).send("Request failed."));
+const port=process.env.PORT||5000;
+server.listen(port,process.env.HOST||"127.0.0.1",()=>console.log("MiniDiscord listening on "+port));

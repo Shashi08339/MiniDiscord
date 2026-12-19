@@ -1,84 +1,68 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <title>Mini Discord Chat</title>
-  <link rel="stylesheet" href="style.css" />
-</head>
+﻿<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MiniDiscord — Chat rooms for friends</title>
+<link rel="stylesheet" href="style.css"></head>
 <body>
-  <div class="app">
-    <aside class="sidebar">
-      <h1 class="logo">⚡ Mini Discord</h1>
-
-      <div class="user-card">
-        <div class="avatar-circle" id="avatarCircle">U</div>
-        <div>
-          <div class="user-name" id="usernameDisplay">User</div>
-          <div class="user-status">Online</div>
-        </div>
-      </div>
-
-      <div class="room-form">
-        <h2>Room</h2>
-        <input id="roomName" placeholder="Room name" />
-
-        <input
-         id="usernameInput"
-         placeholder="Your username"
-         autocomplete="off"
-         />
-
-        <input
-          id="roomPassword"
-          type="password"
-          placeholder="Room password"
-        />
-        <button id="joinBtn">Join room</button>
-        <p class="room-info" id="roomInfo">Not in any room</p>
-        <p class="error-text" id="errorText"></p>
-      </div>
-
-      <div class="users-panel">
-        <h3>Users</h3>
-        <ul id="usersList"></ul>
-        <p class="hint-text">Admin can kick users.</p>
-      </div>
-    </aside>
-
-    <main class="chat-panel">
-      <header class="chat-header">
-        <div>
-          <h2 id="roomTitle">Welcome 👋</h2>
-          <p class="chat-subtitle">
-            Roles, file sharing, reactions, edit & search.
-          </p>
-        </div>
-        <div class="header-right">
-          <div class="search-box">
-            <input id="searchInput" placeholder="Search messages..." />
-          </div>
-          <div id="mentionBadge" class="mention-badge" style="display:none;">
-            @
-          </div>
-        </div>
-      </header>
-
-      <div id="chatBox" class="chat-box"></div>
-      <div id="typingBox" class="typing-indicator"></div>
-
-      <div class="input-area">
-        <input
-          id="messageInput"
-          placeholder="Type a message and hit Enter... (use @username)"
-        />
-        <input type="file" id="fileInput" class="file-input" accept="image/*,audio/*,video/*,application/*" />
-        <button id="sendFileBtn" type="button">📎</button>
-        <button id="sendBtn" type="button">Send</button>
-      </div>
-    </main>
-  </div>
-
-  <script src="/socket.io/socket.io.js"></script>
-  <script src="script.js"></script>
-</body>
-</html>
+<section id="home">
+<nav><strong><i class="mark">▮</i>MiniDiscord</strong>
+<div class="links"><a href="#features">Features</a><a href="#how">How it works</a><a href="#faq">FAQ</a></div>
+<button id="accountBtn">Log in</button><button class="blue" data-mode="create">Sign up　↗</button></nav>
+<main class="hero">
+<div class="copy">
+<h1>Your people.<br>Your space.</h1>
+<p>Bring your friends together in a private chat room. Track tasks, vote in live polls, and share files. Sign up free.</p>
+<button class="blue" data-mode="create">Create a room　↗</button> <button data-mode="join">Join a room</button>
+</div>
+<div class="stage" aria-hidden="true">
+<div class="demo">
+<div class="rail"><i class="mark">▮</i><b>✳</b><b>☾</b><b>+</b></div>
+<div class="channels"><strong>Studio Club　⌄</strong><small>TEXT CHANNELS</small><section>#　general</section>#　inspiration<br>#　music<br>#　random
+<small>ONLINE — 3</small><div>🧑🏻‍🚀　Alex</div><div>👩🏽‍🎨　Maya</div><div>🧑🏼‍💻　Leo</div></div>
+<div class="feed"><strong><em>#</em>　general　　 <small>●　3 online</small></strong>
+<article><i>🧑🏻‍🚀</i><b>Alex</b>　10:24 AM<p>Just finished the new wallpaper 🎨</p>
+<svg viewBox="0 0 360 152">
+<defs><linearGradient id="sea" x2=".25" y2="1"><stop stop-color="#031127"/><stop offset=".5" stop-color="#0045bb"/><stop offset="1" stop-color="#22deff"/></linearGradient></defs>
+<rect width="360" height="152" fill="url(#sea)"/>
+<path d="M-20 42 C90 210,200 -160,390 51" stroke="#50dcff" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 43 C90 211,200 -157,390 52.4" stroke="#50dcff" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 44 C90 212,200 -154,390 53.8" stroke="#50dcff" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 45 C90 213,200 -151,390 55.2" stroke="#50dcff" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 46 C90 214,200 -148,390 56.6" stroke="#50dcff" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 47 C90 215,200 -145,390 58" stroke="#50dcff" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 48 C90 216,200 -142,390 59.4" stroke="#50dcff" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 49 C90 217,200 -139,390 60.8" stroke="#50dcff" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 50 C90 218,200 -136,390 62.2" stroke="#50dcff" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 51 C90 219,200 -133,390 63.6" stroke="#50dcff" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 52 C90 220,200 -130,390 65" stroke="#50dcff" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 53 C90 221,200 -127,390 66.4" stroke="#50dcff" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 54 C90 222,200 -124,390 67.8" stroke="#50dcff" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 55 C90 223,200 -121,390 69.2" stroke="#50dcff" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 56 C90 224,200 -118,390 70.6" stroke="#50dcff" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 57 C90 225,200 -115,390 72" stroke="#50dcff" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 58 C90 226,200 -112,390 73.4" stroke="#50dcff" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 59 C90 227,200 -109,390 74.8" stroke="#50dcff" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 60 C90 228,200 -106,390 76.2" stroke="#50dcff" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 61 C90 229,200 -103,390 77.6" stroke="#50dcff" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 62 C90 230,200 -100,390 79" stroke="#50dcff" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 63 C90 231,200 -97,390 80.4" stroke="#50dcff" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 64 C90 232,200 -94,390 81.8" stroke="#50dcff" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 65 C90 233,200 -91,390 83.19999999999999" stroke="#50dcff" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 66 C90 234,200 -88,390 84.6" stroke="#50dcff" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 67 C90 235,200 -85,390 86" stroke="#50dcff" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 68 C90 236,200 -82,390 87.4" stroke="#50dcff" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 69 C90 237,200 -79,390 88.8" stroke="#50dcff" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 70 C90 238,200 -76,390 90.19999999999999" stroke="#50dcff" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 71 C90 239,200 -73,390 91.6" stroke="#50dcff" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 72 C90 240,200 -70,390 93" stroke="#50dcff" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 73 C90 241,200 -67,390 94.4" stroke="#50dcff" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 74 C90 242,200 -64,390 95.8" stroke="#50dcff" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 75 C90 243,200 -61,390 97.19999999999999" stroke="#50dcff" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 76 C90 244,200 -58,390 98.6" stroke="#50dcff" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 77 C90 245,200 -55,390 100" stroke="#50dcff" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 78 C90 246,200 -52,390 101.4" stroke="#50dcff" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 79 C90 247,200 -49,390 102.8" stroke="#50dcff" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 80 C90 248,200 -46,390 104.19999999999999" stroke="#50dcff" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 81 C90 249,200 -43,390 105.6" stroke="#50dcff" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 82 C90 250,200 -40,390 107" stroke="#50dcff" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 83 C90 251,200 -37,390 108.4" stroke="#50dcff" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 84 C90 252,200 -34,390 109.8" stroke="#50dcff" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 85 C90 253,200 -31,390 111.19999999999999" stroke="#50dcff" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 86 C90 254,200 -28,390 112.6" stroke="#50dcff" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 87 C90 255,200 -25,390 114" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 88 C90 256,200 -22,390 115.39999999999999" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 89 C90 257,200 -19,390 116.8" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 90 C90 258,200 -16,390 118.19999999999999" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 91 C90 259,200 -13,390 119.6" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 92 C90 260,200 -10,390 121" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 93 C90 261,200 -7,390 122.39999999999999" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 94 C90 262,200 -4,390 123.8" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 95 C90 263,200 -1,390 125.19999999999999" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 96 C90 264,200 2,390 126.6" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 97 C90 265,200 5,390 128" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 98 C90 266,200 8,390 129.39999999999998" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 99 C90 267,200 11,390 130.8" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 100 C90 268,200 14,390 132.2" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 101 C90 269,200 17,390 133.6" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 102 C90 270,200 20,390 135" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 103 C90 271,200 23,390 136.39999999999998" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 104 C90 272,200 26,390 137.8" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 105 C90 273,200 29,390 139.2" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 106 C90 274,200 32,390 140.6" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 107 C90 275,200 35,390 142" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 108 C90 276,200 38,390 143.39999999999998" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 109 C90 277,200 41,390 144.8" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 110 C90 278,200 44,390 146.2" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 111 C90 279,200 47,390 147.6" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 112 C90 280,200 50,390 149" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 113 C90 281,200 53,390 150.39999999999998" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 114 C90 282,200 56,390 151.8" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 115 C90 283,200 59,390 153.2" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 116 C90 284,200 62,390 154.6" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 117 C90 285,200 65,390 156" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 118 C90 286,200 68,390 157.39999999999998" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 119 C90 287,200 71,390 158.8" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 120 C90 288,200 74,390 160.2" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 121 C90 289,200 77,390 161.6" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 122 C90 290,200 80,390 163" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 123 C90 291,200 83,390 164.39999999999998" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 124 C90 292,200 86,390 165.8" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 125 C90 293,200 89,390 167.2" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 126 C90 294,200 92,390 168.6" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 127 C90 295,200 95,390 170" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 128 C90 296,200 98,390 171.39999999999998" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 129 C90 297,200 101,390 172.8" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 130 C90 298,200 104,390 174.2" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 131 C90 299,200 107,390 175.6" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 132 C90 300,200 110,390 177" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 133 C90 301,200 113,390 178.39999999999998" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 134 C90 302,200 116,390 179.79999999999998" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 135 C90 303,200 119,390 181.2" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 136 C90 304,200 122,390 182.6" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 137 C90 305,200 125,390 184" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 138 C90 306,200 128,390 185.39999999999998" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 139 C90 307,200 131,390 186.79999999999998" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 140 C90 308,200 134,390 188.2" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/><path d="M-20 141 C90 309,200 137,390 189.6" stroke="#061455" stroke-opacity=".65" stroke-width=".9" fill="none"/>
+</svg><label>🔥 4</label> <label>💙 3</label></article>
+<article><i>👩🏽‍🎨</i><b>Maya</b>　10:25 AM<p>That blue is perfect!</p></article>
+<article><i>🧑🏼‍💻</i><b>Leo</b>　10:26 AM<p>Already on my desktop 🙌</p></article>
+<section>⊕　 Message #general</section></div>
+</div></div></main>
+<section id="features"><h2>Made for group chats</h2>
+<div class="grid"><article><em>#</em><h3>Password-protected rooms</h3>Choose a name and password, then share them with your group.</article>
+<article><em>↥</em><h3>File sharing</h3>Post photos, audio, and documents up to 10 MB each.</article>
+<article><em>＠</em><h3>Tasks and live polls</h3>Get someone’s attention or respond with an emoji.</article></div></section>
+<section id="how"><h2>How it works</h2><p>Sign in or create an account. Create a room or enter the room name and password a friend shared. You’re ready to chat.</p><button class="blue" data-mode="create">Get started　↗</button></section>
+<section id="faq"><h2>FAQ</h2><details><summary>Who manages the room?</summary>The room creator manages members, polls and tasks.</details>
+<details><summary>Can I come back later?</summary>Yes. Keep your room name and password. The latest 50 messages load when you join. You can edit messages from your account.</details>
+<details><summary>Who can see attachments?</summary>Only signed-in members who have joined the room can download new attachments. Avoid sharing sensitive files.</details></section>
+</section>
+<dialog><button class="close" aria-label="Close">×</button><h2 id="heading"></h2>
+<form><label>Signed in as<input readonly id="usernameInput" maxlength="24" required placeholder="Your name"></label>
+<label>Room name<input id="roomName" required maxlength="48" placeholder="Studio Club"></label>
+<label>Room password<input type="password" required maxlength="128" id="roomPassword" placeholder="Room password"></label>
+<p id="errorText" role="alert"></p><button class="blue" id="joinBtn"></button></form><button id="switch"></button></dialog>
+<div class="app" hidden>
+<aside><strong><i class="mark">▮</i>MiniDiscord</strong><h3>Online</h3><ul id="usersList"></ul>
+<div id="roomInfo"></div><div><b id="avatarCircle"></b> <span id="usernameDisplay"></span></div></aside>
+<main class="chat"><header><h3 id="roomTitle"></h3><input type="search" id="searchInput" placeholder="Search messages" aria-label="Search messages"><button hidden id="mentionBadge">@</button><button id="alerts" aria-label="Notifications">Alerts</button><button id="leave">Leave</button></header>
+<div id="tabs"><button>Chat</button><button>Tasks</button><button>Polls</button><button>Pins</button><button>Overview</button></div>
+<section id="work" hidden>
+<form id="addItem"><input required maxlength="140" name="title" aria-label="Title">
+<input name="assignee" maxlength="24" placeholder="Assign to (optional)" list="names" aria-label="Assignee"><datalist id="names"></datalist>
+<input type="date" name="due" aria-label="Due date"><input name="choices" maxlength="370" placeholder="Choices separated by commas" aria-label="Choices">
+<button class="blue">Add</button></form><label id="filter"><input type="checkbox"> My tasks</label><div id="notice" role="alert"></div><div id="cards"></div></section>
+<div id="chatBox"></div><div id="typingBox"></div>
+<footer><input hidden type="file" id="fileInput"><button id="sendFileBtn" aria-label="Attach file">＋</button><input id="messageInput" maxlength="4000" placeholder="Write a message…" aria-label="Message"><button class="blue" id="sendBtn">Send ↑</button></footer></main></div>
+<dialog id="auth"><button class="close" aria-label="Close">x</button><h2></h2>
+<form><label>Username<input required autocomplete="username" name="name" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" placeholder="Letters, numbers or underscores"></label>
+<label>Password<input required type="password" name="password" minlength="12" maxlength="128" placeholder="At least 12 characters"></label>
+<label><input type="checkbox" id="reveal"> Show password</label><p role="alert"></p><button class="blue"></button></form>
+<button id="flip"></button></dialog>
+<dialog id="inbox"><button class="close" aria-label="Close">x</button><h2>Notifications</h2>
+<button id="desktop">Enable browser alerts</button><button id="invite">Copy room invite</button>
+<div id="events"></div><button id="logout">Log out</button></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="/socket.io/socket.io.js"></script><script src="script.js"></script><script src="account.js"></script><script src="workspace.js"></script></body></html>

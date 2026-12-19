@@ -1,4 +1,29 @@
-const socket = io();
+const socket = io({autoConnect:false});
+let account=null;
+const modal=document.querySelector("dialog");
+let mode;
+function openRoom(action){
+  if(!account) return authenticate(action==="create",action);
+  document.querySelector("#usernameInput").value=account.name;
+  mode=action;
+  document.querySelector("#heading").textContent=joinBtn.textContent=mode==="join"?"Join room":"Create room";
+  document.querySelector("#switch").textContent=mode==="join"?"Create a new room":"Join an existing room";
+  errorText.textContent="";
+  modal.showModal();
+  roomNameInput.focus();
+}
+document.querySelectorAll("[data-mode]").forEach(btn=>btn.onclick=()=>openRoom(btn.dataset.mode));
+document.querySelector("#switch").onclick=()=>openRoom(mode==="join"?"create":"join");
+document.querySelector(".close").onclick=()=>modal.close();
+document.querySelector("#leave").onclick=()=>location.reload();
+document.querySelector("form").onsubmit=e=>{e.preventDefault();joinRoom()};
+socket.on("disconnect",()=>{
+  sendBtn.disabled=sendFileBtn.disabled=true;
+  typingBox.textContent="Reconnecting...";
+});
+socket.on("connect",()=>{
+  if(currentRoom){mode="join";joinRoom()}
+});
 
 let username = "";
 
@@ -51,6 +76,7 @@ function joinRoom() {
     return;
   }
 
+  if(!socket.connected){errorText.textContent="Waiting for connection. Try again.";return;}
   username = enteredUsername; // set global username
 
   // update sidebar
@@ -59,7 +85,7 @@ function joinRoom() {
 
   socket.emit("join-room", {
     room,
-    password,
+    password, mode,
     username,
   });
 }
@@ -67,7 +93,7 @@ function joinRoom() {
 
 // send text
 function sendMessage() {
-  if (!currentRoom) return;
+  if (!currentRoom || !socket.connected) return;
   const text = messageInput.value.trim();
   if (!text) return;
 
@@ -108,7 +134,7 @@ function renderUsers(users) {
 
     // kick button if I am admin and not myself
     if (myRole === "admin" && u.id !== mySocketId) {
-      const kickBtn = document.createElement("span");
+      const kickBtn = document.createElement("button");
       kickBtn.style.marginLeft = "6px";
       kickBtn.style.cursor = "pointer";
       kickBtn.style.fontSize = "11px";
@@ -133,7 +159,7 @@ function createMessageElement(msg) {
   const row = document.createElement("div");
   row.classList.add("message-row");
   if (msg.system) row.classList.add("system");
-  if (!msg.system && msg.username === username) row.classList.add("self");
+  if (!msg.system && msg.ownerId === account.id) row.classList.add("self");
   msg.id = msg.id || msg._id;
   row.dataset.id = msg.id;
 
@@ -192,14 +218,21 @@ function createMessageElement(msg) {
     bubble.textContent = msg.text;
   }
 
+  if(!msg.system && !msg.deleted){
+    const pin=document.createElement("button");
+    pin.className="pin";
+    pin.textContent=msg.pinned?"Unpin":"Pin";
+    pin.onclick=()=>socket.emit("pin-message",{messageId:msg.id});
+    meta.append(pin);
+  }
   row.appendChild(meta);
   row.appendChild(bubble);
 
-  if (!msg.system && msg.username === username && !msg.deleted && !msg.fileUrl) {
+  if (!msg.system && msg.ownerId === account.id && !msg.deleted) {
     const actions = document.createElement("div");
     actions.className = "message-actions";
 
-    const editBtn = document.createElement("span");
+    const editBtn = document.createElement("button");
     editBtn.textContent = "Edit";
     editBtn.onclick = () => {
       const newText = prompt("Edit message:", msg.text);
@@ -212,7 +245,7 @@ function createMessageElement(msg) {
       }
     };
 
-    const deleteBtn = document.createElement("span");
+    const deleteBtn = document.createElement("button");
     deleteBtn.textContent = "Delete";
     deleteBtn.onclick = () => {
       if (confirm("Delete this message?")) {
@@ -223,21 +256,21 @@ function createMessageElement(msg) {
       }
     };
 
-    actions.appendChild(editBtn);
+    if(!msg.fileUrl) actions.appendChild(editBtn);
     actions.appendChild(deleteBtn);
     row.appendChild(actions);
   }
 
-  if (!msg.system) {
+  if (!msg.system && !msg.deleted) {
     const reactions = document.createElement("div");
     reactions.className = "reactions";
     const emojis = ["👍", "🔥", "😂"];
 
     emojis.forEach((emoji) => {
-      const span = document.createElement("span");
+      const span = document.createElement("button");
       span.style.cursor = "pointer";
       span.style.marginRight = "4px";
-      span.textContent = emoji;
+      span.textContent = emoji + (msg.reactions?.[emoji] ? " "+msg.reactions[emoji] : "");
       span.onclick = () => {
         socket.emit("react-message", {
           room: currentRoom,
@@ -248,25 +281,12 @@ function createMessageElement(msg) {
       reactions.appendChild(span);
     });
 
-    const counts = document.createElement("span");
-    counts.style.marginLeft = "4px";
-    counts.textContent = formatReactionCounts(msg.reactions || {});
-    reactions.appendChild(counts);
+
 
     row.appendChild(reactions);
   }
 
   return row;
-}
-
-function formatReactionCounts(reactions) {
-  const parts = [];
-  for (const emoji in reactions) {
-    if (reactions[emoji] > 0) {
-      parts.push(`${emoji} ${reactions[emoji]}`);
-    }
-  }
-  return parts.join("  ");
 }
 
 function scrollChatToBottom() {
@@ -290,15 +310,7 @@ function updateSingleMessage(msg) {
     allMessages.push(msg);
   }
 
-  const node = chatBox.querySelector(`[data-id="${msg.id}"]`);
-  const newEl = createMessageElement(msg);
-
-  if (!node) {
-    chatBox.appendChild(newEl);
-  } else {
-    chatBox.replaceChild(newEl, node);
-  }
-  scrollChatToBottom();
+  applySearch();
 }
 
 // search
@@ -318,12 +330,14 @@ function applySearch() {
 
 // upload file
 async function uploadFile(file) {
+  if(file.size>10485760) throw new Error("10 MB maximum");
   const formData = new FormData();
   formData.append("file", file);
 
   // simple fetch POST to /upload
   const res = await fetch("/upload", {
     method: "POST",
+    headers:{"X-Mini":"1","X-Socket":socket.id},
     body: formData,
   });
 
@@ -334,6 +348,13 @@ async function uploadFile(file) {
 
 // socket events
 socket.on("join-success", ({ room, users, messages, yourId }) => {
+  modal.close();
+  history.replaceState(null,"",location.pathname);
+  document.querySelector("#home").hidden=true;
+  document.querySelector(".app").hidden=false;
+  sendBtn.disabled=sendFileBtn.disabled=false;
+  typingBox.textContent="";
+  messageInput.focus();
   currentRoom = room;
   mySocketId = yourId;
   roomTitle.textContent = `Room: ${room}`;
@@ -342,11 +363,12 @@ socket.on("join-success", ({ room, users, messages, yourId }) => {
   mentionBadge.style.display = "none";
 
   allMessages = messages || [];
-  renderMessages(allMessages);
+  applySearch();
   renderUsers(users || []);
 });
 
 socket.on("join-failed", (msg) => {
+  if(currentRoom) openRoom("join");
   errorText.textContent = msg;
 });
 
@@ -356,10 +378,10 @@ socket.on("room-users", (users) => {
 
 socket.on("message", (msg) => {
   allMessages.push(msg);
-  renderMessages(allMessages);
+  applySearch();
 
   if (!msg.system && msg.text && isMentioningMe(msg.text)) {
-    mentionBadge.style.display = "flex";
+    mentionBadge.hidden=false; mentionBadge.style.display = "flex";
   }
 });
 
@@ -378,6 +400,7 @@ socket.on("typing", (user) => {
 socket.on("kicked", ({ room }) => {
   if (currentRoom === room) {
     alert("You were kicked from this room.");
+    location.reload();
     currentRoom = "";
     roomInfo.textContent = "Not in any room";
     roomTitle.textContent = "Welcome 👋";
@@ -387,7 +410,7 @@ socket.on("kicked", ({ room }) => {
 });
 
 // UI events
-joinBtn.addEventListener("click", joinRoom);
+
 sendBtn.addEventListener("click", sendMessage);
 messageInput.addEventListener("keydown", (e) => {
   if (e.key === "Enter" || e.keyCode === 13) {
@@ -422,7 +445,7 @@ fileInput.addEventListener("change", async () => {
     });
   } catch (err) {
     console.error(err);
-    alert("File upload failed");
+    alert("File upload failed. Maximum size is 10 MB.");
   } finally {
     fileInput.value = "";
   }
